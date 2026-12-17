@@ -1,0 +1,41 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {"name": "catalog", "namespace": "portfolio-lab"},
+      "spec": {
+        "replicas": 2,
+        "selector": {"matchLabels": {"app": "catalog"}},
+        "template": {
+          "metadata": {"labels": {"app": "catalog", "track": "stable"}},
+          "spec": {"containers": [{
+            "name": "web",
+            "image": "example.invalid/portfolio/catalog:1.4.0",
+            "ports": [{"name": "http", "containerPort": 8080}],
+            "readinessProbe": {
+              "httpGet": {"path": "/readyz", "port": "http"},
+              "periodSeconds": 3
+            },
+            "resources": {
+              "requests": {"cpu": "100m", "memory": "64Mi"},
+              "limits": {"cpu": "200m", "memory": "128Mi"}
+            }
+          }]}
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {"name": "catalog", "namespace": "portfolio-lab"},
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {"app": "catalog", "track": "stable"},
+        "ports": [{"name": "http", "port": 80, "targetPort": "http", "protocol": "TCP"}]
+      }
+    }
+  ]
+}
